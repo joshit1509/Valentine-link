@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you be my Valentine? 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #ffecd2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 60px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #ff4757;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        .emoji {
+            font-size: 5em;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .buttons {
+            margin-top: 40px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+            position: relative;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .no-btn {
+            background: linear-gradient(135deg, #a8a8a8, #8e8e8e);
+            color: white;
+            box-shadow: 0 5px 15px rgba(168, 168, 168, 0.4);
+            position: absolute;
+            transition: none;
+        }
+
+        .success-message {
+            display: none;
+            color: #ff4757;
+            font-size: 1.5em;
+            margin-top: 20px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .hearts {
+            display: none;
+            font-size: 2em;
+            margin-top: 20px;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        .celebrating {
+            animation: celebration 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Will you be my Valentine?</h1>
+        <div class="emoji">💝</div>
+        
+        <div class="buttons" id="buttonContainer">
+            <button class="yes-btn" id="yesBtn">YES! 💕</button>
+            <button class="no-btn" id="noBtn">No</button>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            Yay! You made me the happiest! 🥰
+        </div>
+        <div class="hearts" id="hearts">
+            💖 💗 💓 💕 💝 💖 💗
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const buttonContainer = document.getElementById('buttonContainer');
+        const successMessage = document.getElementById('successMessage');
+        const hearts = document.getElementById('hearts');
+        const container = document.querySelector('.container');
+
+        // Function to move the "No" button away from cursor
+        function moveButton(e) {
+            const btnRect = noBtn.getBoundingClientRect();
+            const containerRect = buttonContainer.getBoundingClientRect();
+            
+            // Get cursor position
+            const cursorX = e.clientX;
+            const cursorY = e.clientY;
+            
+            // Calculate button center
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+            
+            // Calculate distance from cursor to button
+            const distanceX = cursorX - btnCenterX;
+            const distanceY = cursorY - btnCenterY;
+            const distance = Math.sqrt(distanceX * distanceX + distanceY * distanceY);
+            
+            // If cursor is too close to button, move it away
+            if (distance < 100) {
+                // Calculate new position (move away from cursor)
+                const angle = Math.atan2(distanceY, distanceX);
+                const moveDistance = 100;
+                
+                let newX = btnCenterX - Math.cos(angle) * moveDistance;
+                let newY = btnCenterY - Math.sin(angle) * moveDistance;
+                
+                // Keep button within container bounds
+                const maxX = containerRect.width - btnRect.width;
+                const maxY = containerRect.height - btnRect.height;
+                
+                newX = Math.max(0, Math.min(newX - containerRect.left, maxX));
+                newY = Math.max(0, Math.min(newY - containerRect.top, maxY));
+                
+                noBtn.style.left = newX + 'px';
+                noBtn.style.top = newY + 'px';
+            }
+        }
+
+        // Add mousemove listener to track cursor
+        buttonContainer.addEventListener('mousemove', moveButton);
+
+        // Also move on mouse enter for mobile-like behavior
+        noBtn.addEventListener('mouseenter', function(e) {
+            moveButton(e);
+        });
+
+        // Handle "Yes" button click
+        yesBtn.addEventListener('click', function() {
+            // Hide buttons
+            buttonContainer.style.display = 'none';
+            
+            // Show success message
+            successMessage.style.display = 'block';
+            hearts.style.display = 'block';
+            
+            // Add celebration animation
+            container.classList.add('celebrating');
+            
+            // Change emoji
+            document.querySelector('.emoji').textContent = '🎉';
+            
+            // Create falling hearts animation
+            createFallingHearts();
+        });
+
+        // Prevent "No" button click (just in case)
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            moveButton(e);
+        });
+
+        // Create falling hearts effect
+        function createFallingHearts() {
+            const heartsArray = ['💖', '💗', '💓', '💕', '💝'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.textContent = heartsArray[Math.floor(Math.random() * heartsArray.length)];
+                    heart.style.position = 'fixed';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = '-50px';
+                    heart.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                    heart.style.animation = `fall ${Math.random() * 3 + 2}s linear`;
+                    heart.style.pointerEvents = 'none';
+                    heart.style.zIndex = '1000';
+                    
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 5000);
+                }, i * 100);
+            }
+        }
+
+        // Add CSS animation for falling hearts
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    top: 100vh;
+                    transform: rotate(360deg);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
